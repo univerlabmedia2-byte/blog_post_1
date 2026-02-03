@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>블로그 분석 AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        [x-cloak] { display: none !important; }
+        .highlight-red { background-color: #fee2e2; padding: 2px 4px; border-radius: 2px; }
+        .highlight-yellow { background-color: #fef3c7; padding: 2px 4px; border-radius: 2px; }
+        .content-preview h2, .content-preview h3 { font-weight: bold; margin: 1em 0 0.5em; }
+        .content-preview p { margin: 0.5em 0; }
+        .loading-spinner { animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen" x-data="blogAnalyzer()">
+
+    <!-- Header -->
+    <header class="bg-gray-800 border-b border-gray-700 px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <h1 class="text-xl font-bold text-white">
+                    <i class="fas fa-blog text-teal-400 mr-2"></i>
+                    블로그 분석 AI
+                </h1>
+                <span class="text-sm text-gray-400">v2.0</span>
+                <span x-show="demoMode" class="bg-yellow-600 text-yellow-100 px-2 py-0.5 rounded text-xs">
+                    <i class="fas fa-flask mr-1"></i> 데모 모드
+                </span>
+            </div>
+            <div class="flex items-center gap-4">
+                <select x-model="currentProject" @change="loadProject()" class="bg-gray-700 border border-gray-600 rounded px-3 py-1.5 text-sm">
+                    <option value="">프로젝트 선택</option>
+                    {% for project in projects %}
+                    <option value="{{ project.id }}">{{ project.name }}</option>
+                    {% endfor %}
+                </select>
+                <button @click="showNewProjectModal = true" class="bg-teal-600 hover:bg-teal-700 px-3 py-1.5 rounded text-sm">
+                    <i class="fas fa-plus mr-1"></i> 새 프로젝트
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex h-[calc(100vh-73px)]">
+
+        <!-- Left Sidebar -->
+        <aside class="w-64 bg-gray-800 border-r border-gray-700 p-4 overflow-y-auto flex-shrink-0">
+
+            <!-- 프로젝트 설정 -->
+            <div class="mb-6">
+                <h3 class="text-sm font-semibold text-gray-400 mb-3 flex items-center">
+                    <i class="fas fa-cog mr-2"></i> 프로젝트 설정
+                </h3>
+
+                <!-- 업종 선택 -->
+                <div class="mb-3">
+                    <label class="text-xs text-gray-500 block mb-1">업종</label>
+                    <div class="flex gap-2">
+                        <button @click="industry = 'medical'"
+                                :class="industry === 'medical' ? 'bg-teal-600' : 'bg-gray-700'"
+                                class="flex-1 py-1.5 rounded text-xs">의료</button>
+                        <button @click="industry = 'business'"
+                                :class="industry === 'business' ? 'bg-teal-600' : 'bg-gray-700'"
+                                class="flex-1 py-1.5 rounded text-xs">비즈니스</button>
+                    </div>
+                </div>
+
+                <!-- 키워드 입력 -->
+                <div class="mb-3">
+                    <label class="text-xs text-gray-500 block mb-1">타겟 키워드</label>
+                    <input type="text" x-model="keyword"
+                           placeholder="예: 부평 피부과"
+                           class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-sm focus:outline-none focus:border-teal-500">
+                </div>
+
+                <!-- 분석 개수 -->
+                <div class="mb-3">
+                    <label class="text-xs text-gray-500 block mb-1">분석 블로그 수</label>
+                    <select x-model="analyzeCount" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-sm">
+                        <option value="3">3개</option>
+                        <option value="5">5개</option>
+                        <option value="7">7개</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- SEO 분석 -->
+            <div class="mb-6">
+                <h3 class="text-sm font-semibold text-gray-400 mb-3 flex items-center">
+                    <i class="fas fa-search mr-2"></i> SEO 키워드 분석
+                    <span x-show="seoAnalysis" class="ml-auto text-xs text-teal-400">완료</span>
+                </h3>
+                <button @click="analyzeSEO()"
+                        :disabled="!keyword || loading.seo"
+                        class="w-full bg-teal-600 hover:bg-teal-700 disabled:bg-gray-600 disabled:cursor-not-allowed py-2 rounded text-sm transition">
+                    <span x-show="!loading.seo">
+                        <i class="fas fa-chart-line mr-1"></i> 상위노출 블로그 분석
+                    </span>
+                    <span x-show="loading.seo">
+                        <i class="fas fa-spinner loading-spinner mr-1"></i> 분석 중...
+                    </span>
+                </button>
+
+                <!-- 분석 결과 미리보기 -->
+                <div x-show="seoAnalysis" x-cloak class="mt-3 p-3 bg-gray-700 rounded text-xs">
+                    <div class="mb-2">
+                        <span class="text-gray-400">분석된 키워드:</span>
+                        <span class="text-teal-400" x-text="seoAnalysis?.keyword"></span>
+                    </div>
+                    <div class="flex flex-wrap gap-1">
+                        <template x-for="word in (seoAnalysis?.common_words || []).slice(0, 8)" :key="word[0]">
+                            <span class="bg-gray-600 px-2 py-0.5 rounded" x-text="word[0]"></span>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI 이미지 생성 -->
+            <div class="mb-6">
+                <h3 class="text-sm font-semibold text-gray-400 mb-3 flex items-center">
+                    <i class="fas fa-image mr-2"></i> AI 이미지 생성
+                    <span x-show="generatedImages.length > 0" class="ml-auto text-xs text-teal-400">완료</span>
+                </h3>
+                <div class="flex gap-2 mb-2">
+                    <select x-model="imageCount" class="flex-1 bg-gray-700 border border-gray-600 rounded px-2 py-1.5 text-xs">
+                        <option value="3">3장</option>
+                        <option value="5">5장</option>
+                        <option value="7">7장</option>
+                    </select>
+                    <select x-model="imageQuality" class="flex-1 bg-gray-700 border border-gray-600 rounded px-2 py-1.5 text-xs">
+                        <option value="Pro">Pro (고품질)</option>
+                        <option value="Standard">Standard</option>
+                    </select>
+                </div>
+                <button @click="generateImages()"
+                        :disabled="!generatedContent || loading.images"
+                        class="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed py-2 rounded text-sm transition">
+                    <span x-show="!loading.images">
+                        <i class="fas fa-wand-magic-sparkles mr-1"></i> 이미지 생성
+                    </span>
+                    <span x-show="loading.images">
+                        <i class="fas fa-spinner loading-spinner mr-1"></i> 생성 중...
+                    </span>
+                </button>
+
+                <!-- 생성된 이미지 썸네일 -->
+                <div x-show="generatedImages.length > 0" x-cloak class="mt-3 grid grid-cols-3 gap-1">
+                    <template x-for="img in generatedImages" :key="img.index">
+                        <img :src="img.url" class="w-full h-12 object-cover rounded cursor-pointer hover:opacity-80" @click="previewImage = img">
+                    </template>
+                </div>
+            </div>
+
+            <!-- 피드백 분석 -->
+            <div class="mb-6">
+                <h3 class="text-sm font-semibold text-gray-400 mb-3 flex items-center">
+                    <i class="fas fa-comments mr-2"></i> 글 평가
+                </h3>
+                <button @click="showFeedbackModal = true"
+                        :disabled="!generatedContent"
+                        class="w-full bg-orange-600 hover:bg-orange-700 disabled:bg-gray-600 disabled:cursor-not-allowed py-2 rounded text-sm transition">
+                    <i class="fas fa-clipboard-check mr-1"></i> 좋은글/나쁜글 분석
+                </button>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 overflow-y-auto">
+
+            <!-- 생성된 원고 없을 때 -->
+            <div x-show="!generatedContent && !loading.article" class="h-full flex items-center justify-center">
+                <div class="text-center text-gray-500">
+                    <i class="fas fa-file-alt text-6xl mb-4 text-gray-600"></i>
+                    <p class="text-lg">키워드를 입력하고 SEO 분석 후 원고를 생성하세요</p>
+                    <p class="text-sm mt-2">왼쪽 사이드바에서 시작할 수 있습니다</p>
+                </div>
+            </div>
+
+            <!-- 로딩 중 -->
+            <div x-show="loading.article" x-cloak class="h-full flex items-center justify-center">
+                <div class="text-center">
+                    <i class="fas fa-spinner loading-spinner text-4xl text-teal-400 mb-4"></i>
+                    <p class="text-lg">AI가 원고를 작성 중입니다...</p>
+                    <p class="text-sm text-gray-500 mt-2">약 30초~1분 정도 소요됩니다</p>
+                </div>
+            </div>
+
+            <!-- 생성된 원고 -->
+            <div x-show="generatedContent && !loading.article" x-cloak>
+
+                <!-- 원고 헤더 -->
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-xl font-bold" x-text="generatedTitle || '생성된 원고'"></h2>
+                        <p class="text-sm text-gray-400">
+                            키워드: <span class="text-teal-400" x-text="keyword"></span>
+                        </p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button @click="copyToClipboard('naver')" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded text-sm">
+                            <i class="fas fa-copy mr-1"></i> 네이버 복사
+                        </button>
+                        <button @click="copyToClipboard('word')" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-sm">
+                            <i class="fas fa-file-word mr-1"></i> Word 복사
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 원고 본문 -->
+                <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+                    <div class="content-preview prose prose-invert max-w-none"
+                         x-html="formatContent(generatedContent)">
+                    </div>
+                </div>
+
+                <!-- 원고 생성 버튼 -->
+                <div class="mt-4 flex gap-2">
+                    <button @click="generateArticle()"
+                            :disabled="!seoAnalysis || loading.article"
+                            class="flex-1 bg-teal-600 hover:bg-teal-700 disabled:bg-gray-600 py-3 rounded text-sm">
+                        <i class="fas fa-rotate mr-1"></i> 다시 생성
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- 원고 생성 버튼 (원고 없을 때) -->
+            <div x-show="seoAnalysis && !generatedContent && !loading.article" x-cloak class="fixed bottom-6 left-1/2 transform -translate-x-1/2">
+                <button @click="generateArticle()"
+                        class="bg-teal-600 hover:bg-teal-700 px-8 py-3 rounded-full text-lg shadow-lg">
+                    <i class="fas fa-magic mr-2"></i> AI 원고 생성
+                </button>
+            </div>
+
+        </main>
+
+        <!-- Right Sidebar (미리보기) -->
+        <aside class="w-80 bg-gray-800 border-l border-gray-700 p-4 overflow-y-auto flex-shrink-0">
+
+            <!-- SEO 분석 결과 -->
+            <div x-show="seoAnalysis" x-cloak class="mb-6">
+                <h3 class="text-sm font-semibold text-gray-400 mb-3 flex items-center">
+                    <i class="fas fa-chart-bar mr-2"></i> SEO 분석 결과
+                </h3>
+
+                <div class="bg-gray-700 rounded p-3 mb-3">
+                    <div class="text-xs text-gray-400 mb-1">연관 키워드</div>
+                    <div class="flex flex-wrap gap-1">
+                        <template x-for="kw in (seoAnalysis?.related_keywords || []).slice(0, 6)" :key="kw">
+                            <span class="bg-teal-600/30 text-teal-300 px-2 py-0.5 rounded text-xs" x-text="kw"></span>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="bg-gray-700 rounded p-3 mb-3">
+                    <div class="text-xs text-gray-400 mb-1">자주 사용되는 단어</div>
+                    <div class="space-y-1">
+                        <template x-for="word in (seoAnalysis?.common_words || []).slice(0, 10)" :key="word[0]">
+                            <div class="flex items-center">
+                                <span class="text-xs w-16" x-text="word[0]"></span>
+                                <div class="flex-1 bg-gray-600 h-2 rounded overflow-hidden">
+                                    <div class="bg-teal-500 h-full" :style="'width: ' + (word[1] * 10) + '%'"></div>
+                                </div>
+                                <span class="text-xs text-gray-400 ml-2 w-6" x-text="word[1]"></span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- 상위 블로그 목록 -->
+                <div x-show="seoAnalysis?.top_blogs?.length > 0" class="bg-gray-700 rounded p-3">
+                    <div class="text-xs text-gray-400 mb-2">상위 블로그</div>
+                    <div class="space-y-2">
+                        <template x-for="(blog, idx) in (seoAnalysis?.top_blogs || []).slice(0, 5)" :key="idx">
+                            <a :href="blog.url" target="_blank" class="block text-xs text-gray-300 hover:text-teal-400 truncate">
+                                <span class="text-gray-500" x-text="(idx + 1) + '.'"></span>
+                                <span x-text="blog.title"></span>
+                            </a>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 생성된 이미지 -->
+            <div x-show="generatedImages.length > 0" x-cloak class="mb-6">
+                <h3 class="text-sm font-semibold text-gray-400 mb-3 flex items-center">
+                    <i class="fas fa-images mr-2"></i> 생성된 이미지
+                </h3>
+                <div class="space-y-2">
+                    <template x-for="img in generatedImages" :key="img.index">
+                        <div class="bg-gray-700 rounded overflow-hidden">
+                            <img :src="img.url" class="w-full h-32 object-cover">
+                            <div class="p-2 text-xs text-gray-400 truncate" x-text="img.prompt"></div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- 프롬프트 관리 -->
+            <div>
+                <h3 class="text-sm font-semibold text-gray-400 mb-3 flex items-center justify-between">
+                    <span><i class="fas fa-sliders mr-2"></i> 프롬프트 관리</span>
+                    <button @click="showPromptModal = true" class="text-xs text-teal-400 hover:text-teal-300">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                </h3>
+                <div class="space-y-1 text-xs">
+                    {% for prompt in prompts %}
+                    <div class="flex items-center justify-between bg-gray-700 rounded px-2 py-1">
+                        <span class="text-gray-300">{{ prompt.name }}</span>
+                        <span class="text-gray-500">{{ prompt.category }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </aside>
+
+    </div>
+
+    <!-- 새 프로젝트 모달 -->
+    <div x-show="showNewProjectModal" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-96" @click.away="showNewProjectModal = false">
+            <h3 class="text-lg font-bold mb-4">새 프로젝트 생성</h3>
+            <div class="mb-4">
+                <label class="text-sm text-gray-400 block mb-1">프로젝트명</label>
+                <input type="text" x-model="newProject.name" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2">
+            </div>
+            <div class="mb-4">
+                <label class="text-sm text-gray-400 block mb-1">업종</label>
+                <select x-model="newProject.industry" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2">
+                    <option value="medical">의료</option>
+                    <option value="business">비즈니스</option>
+                </select>
+            </div>
+            <div class="flex gap-2">
+                <button @click="showNewProjectModal = false" class="flex-1 bg-gray-600 hover:bg-gray-700 py-2 rounded">취소</button>
+                <button @click="createProject()" class="flex-1 bg-teal-600 hover:bg-teal-700 py-2 rounded">생성</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 피드백 모달 -->
+    <div x-show="showFeedbackModal" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-96" @click.away="showFeedbackModal = false">
+            <h3 class="text-lg font-bold mb-4">
+                <i class="fas fa-thumbs-up text-green-400 mr-2"></i> 나쁜 글 피드백
+            </h3>
+            <p class="text-sm text-gray-400 mb-4">이 나쁜 글인지 알려주세요. (예: 비교/비방 표현 있음, 어색한 문장, 키워드 부족 등)</p>
+            <textarea x-model="feedbackComment" rows="4" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-sm mb-4" placeholder="피드백 내용을 입력하세요..."></textarea>
+            <div class="flex gap-2">
+                <button @click="showFeedbackModal = false" class="flex-1 bg-gray-600 hover:bg-gray-700 py-2 rounded">취소</button>
+                <button @click="saveFeedback('bad')" class="flex-1 bg-red-600 hover:bg-red-700 py-2 rounded">
+                    <i class="fas fa-thumbs-down mr-1"></i> 저장하기
+                </button>
+            </div>
+            <div class="mt-4 pt-4 border-t border-gray-700">
+                <button @click="saveFeedback('good'); showFeedbackModal = false" class="w-full bg-green-600 hover:bg-green-700 py-2 rounded">
+                    <i class="fas fa-thumbs-up mr-1"></i> 좋은글
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 복사 완료 토스트 -->
+    <div x-show="showToast" x-cloak
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:leave="transition ease-in duration-200"
+         class="fixed bottom-6 right-6 bg-teal-600 text-white px-4 py-2 rounded shadow-lg">
+        <i class="fas fa-check mr-2"></i>
+        <span x-text="toastMessage"></span>
+    </div>
+
+    <script>
+        function blogAnalyzer() {
+            return {
+                // State
+                currentProject: '',
+                industry: 'business',
+                keyword: '',
+                analyzeCount: '5',
+                imageCount: '5',
+                imageQuality: 'Pro',
+
+                // Data
+                seoAnalysis: null,
+                generatedTitle: '',
+                generatedContent: '',
+                generatedImages: [],
+                currentArticleId: null,
+                demoMode: false,
+
+                // Loading states
+                loading: {
+                    seo: false,
+                    article: false,
+                    images: false
+                },
+
+                // Modals
+                showNewProjectModal: false,
+                showFeedbackModal: false,
+                showPromptModal: false,
+
+                // Toast
+                showToast: false,
+                toastMessage: '',
+
+                // Form data
+                newProject: { name: '', industry: 'business' },
+                feedbackComment: '',
+                previewImage: null,
+
+                // Methods
+                async analyzeSEO() {
+                    if (!this.keyword) return;
+
+                    this.loading.seo = true;
+                    try {
+                        // SEO 분석 + 상위 블로그 분석 동시 실행
+                        const [seoRes, competitorRes] = await Promise.all([
+                            fetch('/api/analyze/seo', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    keyword: this.keyword,
+                                    count: parseInt(this.analyzeCount)
+                                })
+                            }),
+                            fetch('/api/analyze/competitors', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    keyword: this.keyword,
+                                    count: parseInt(this.analyzeCount)
+                                })
+                            })
+                        ]);
+
+                        const seoData = await seoRes.json();
+                        const competitorData = await competitorRes.json();
+
+                        // 결과 병합
+                        this.seoAnalysis = {
+                            ...seoData,
+                            analysis: competitorData.analysis,
+                            blogs: competitorData.blogs
+                        };
+
+                    } catch (error) {
+                        console.error('SEO 분석 오류:', error);
+                        this.showToastMessage('SEO 분석 중 오류가 발생했습니다.');
+                    }
+                    this.loading.seo = false;
+                },
+
+                async generateArticle() {
+                    if (!this.keyword) return;
+
+                    this.loading.article = true;
+                    try {
+                        const response = await fetch('/api/generate/article', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                keyword: this.keyword,
+                                project_id: this.currentProject || null,
+                                industry: this.industry,
+                                seo_data: this.seoAnalysis
+                            })
+                        });
+
+                        const data = await response.json();
+                        if (data.success) {
+                            this.generatedTitle = data.title;
+                            this.generatedContent = data.content;
+                            this.currentArticleId = data.article_id;
+                            if (data.demo_mode) {
+                                this.demoMode = true;
+                                this.showToastMessage('데모 모드: 샘플 원고가 생성되었습니다.');
+                            }
+                        } else {
+                            this.showToastMessage(data.error || '원고 생성에 실패했습니다.');
+                        }
+                    } catch (error) {
+                        console.error('원고 생성 오류:', error);
+                        this.showToastMessage('원고 생성 중 오류가 발생했습니다.');
+                    }
+                    this.loading.article = false;
+                },
+
+                async generateImages() {
+                    if (!this.generatedContent) return;
+
+                    this.loading.images = true;
+                    try {
+                        const response = await fetch('/api/generate/images', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                content: this.generatedContent,
+                                count: parseInt(this.imageCount),
+                                quality: this.imageQuality
+                            })
+                        });
+
+                        const data = await response.json();
+                        if (data.success) {
+                            this.generatedImages = data.images;
+                            if (data.demo_mode) {
+                                this.demoMode = true;
+                            }
+                        } else {
+                            this.showToastMessage(data.error || '이미지 생성에 실패했습니다.');
+                        }
+                    } catch (error) {
+                        console.error('이미지 생성 오류:', error);
+                        this.showToastMessage('이미지 생성 중 오류가 발생했습니다.');
+                    }
+                    this.loading.images = false;
+                },
+
+                async createProject() {
+                    if (!this.newProject.name) return;
+
+                    try {
+                        const response = await fetch('/api/projects', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(this.newProject)
+                        });
+
+                        const data = await response.json();
+                        if (data.success) {
+                            this.showToastMessage('프로젝트가 생성되었습니다.');
+                            this.showNewProjectModal = false;
+                            location.reload();
+                        }
+                    } catch (error) {
+                        console.error('프로젝트 생성 오류:', error);
+                    }
+                },
+
+                async saveFeedback(rating) {
+                    if (!this.currentArticleId) return;
+
+                    try {
+                        await fetch('/api/feedback', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                article_id: this.currentArticleId,
+                                rating: rating,
+                                comment: this.feedbackComment
+                            })
+                        });
+
+                        this.showToastMessage('피드백이 저장되었습니다.');
+                        this.showFeedbackModal = false;
+                        this.feedbackComment = '';
+                    } catch (error) {
+                        console.error('피드백 저장 오류:', error);
+                    }
+                },
+
+                copyToClipboard(format) {
+                    let content = this.generatedContent;
+
+                    if (format === 'naver') {
+                        // 네이버 블로그 형식으로 변환
+                        content = this.formatForNaver(content);
+                    } else {
+                        // 워드 형식으로 변환
+                        content = this.formatForWord(content);
+                    }
+
+                    navigator.clipboard.writeText(content).then(() => {
+                        this.showToastMessage(format === 'naver' ? '네이버 형식으로 복사되었습니다.' : 'Word 형식으로 복사되었습니다.');
+                    });
+                },
+
+                formatForNaver(content) {
+                    // 기본적인 변환 (실제로는 더 복잡한 변환 필요)
+                    return content
+                        .replace(/\*\*(.*?)\*\*/g, '$1')  // bold 제거
+                        .replace(/#{1,6}\s/g, '');  // 제목 마크다운 제거
+                },
+
+                formatForWord(content) {
+                    return content;
+                },
+
+                formatContent(content) {
+                    if (!content) return '';
+
+                    // 마크다운을 HTML로 변환
+                    return content
+                        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-red-400">$1</strong>')
+                        .replace(/### (.*?)$/gm, '<h3 class="text-lg font-bold text-teal-400 mt-4 mb-2">$1</h3>')
+                        .replace(/## (.*?)$/gm, '<h2 class="text-xl font-bold text-teal-400 mt-6 mb-3">$1</h2>')
+                        .replace(/✔|✓|☑/g, '<span class="text-green-400">✔</span>')
+                        .replace(/\n\n/g, '</p><p class="my-3">')
+                        .replace(/\n/g, '<br>');
+                },
+
+                showToastMessage(message) {
+                    this.toastMessage = message;
+                    this.showToast = true;
+                    setTimeout(() => { this.showToast = false; }, 3000);
+                },
+
+                loadProject() {
+                    if (this.currentProject) {
+                        window.location.href = `/project/${this.currentProject}`;
+                    }
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>

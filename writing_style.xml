@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<writing_style>
+    <metadata>
+        <name>블로그 글쓰기 스타일 가이드</name>
+        <version>2.0</version>
+        <updated>2024-02-03</updated>
+        <industries>
+            <industry>business</industry>
+            <industry>medical</industry>
+        </industries>
+    </metadata>
+
+    <!-- 글 구조 템플릿 -->
+    <article_structure>
+        <section id="hook" order="1">
+            <name>후킹 도입부</name>
+            <length>100-150자</length>
+            <purpose>독자의 관심을 끌고 글을 계속 읽게 만듦</purpose>
+            <techniques>
+                <technique id="H001">
+                    <name>공감형 시작</name>
+                    <template>"혹시 {문제상황}으로 고민하고 계신가요?"</template>
+                    <template>"{타겟}이라면 한 번쯤 {고민}해보셨을 거예요."</template>
+                </technique>
+                <technique id="H002">
+                    <name>질문형 시작</name>
+                    <template>"{키워드}, 어떻게 해야 할까요?"</template>
+                    <template>"왜 {현상}이 일어나는 걸까요?"</template>
+                </technique>
+                <technique id="H003">
+                    <name>통계/사실형 시작</name>
+                    <template>"최근 조사에 따르면 {통계}라고 합니다."</template>
+                    <template>"{숫자}%의 사람들이 {사실}을 모르고 있습니다."</template>
+                </technique>
+                <technique id="H004">
+                    <name>스토리형 시작</name>
+                    <template>"얼마 전 {상황}이 있었습니다."</template>
+                </technique>
+            </techniques>
+        </section>
+
+        <section id="problem" order="2">
+            <name>문제 제기</name>
+            <length>150-200자</length>
+            <purpose>독자가 겪는 문제를 구체적으로 설명</purpose>
+            <elements>
+                <element>문제 상황 묘사</element>
+                <element>문제로 인한 불편함/손해</element>
+                <element>해결하지 않을 경우의 결과</element>
+            </elements>
+        </section>
+
+        <section id="solution" order="3">
+            <name>해결책 제시 (본문)</name>
+            <length>1000-1500자</length>
+            <subsections>3-5개</subsections>
+            <structure>
+                <format id="numbered">
+                    <name>숫자 리스트형</name>
+                    <template>
+                        ## 1. {소제목1}
+                        {설명 2-3문장}
+
+                        **핵심 포인트**: {강조할 내용}
+
+                        ## 2. {소제목2}
+                        ...
+                    </template>
+                </format>
+                <format id="qna">
+                    <name>Q&amp;A형</name>
+                    <template>
+                        ## Q. {질문}
+                        A. {답변}
+                    </template>
+                </format>
+                <format id="step">
+                    <name>단계별 가이드형</name>
+                    <template>
+                        ## STEP 1. {단계명}
+                        {설명}
+
+                        ✅ 체크포인트: {확인사항}
+                    </template>
+                </format>
+            </structure>
+        </section>
+
+        <section id="proof" order="4">
+            <name>신뢰 요소</name>
+            <length>200-300자</length>
+            <elements>
+                <element type="case_study">실제 사례/후기</element>
+                <element type="statistics">통계/데이터</element>
+                <element type="expert">전문가 의견</element>
+                <element type="comparison">비교 분석</element>
+            </elements>
+        </section>
+
+        <section id="cta" order="5">
+            <name>행동 유도 (CTA)</name>
+            <length>100-150자</length>
+            <templates>
+                <template industry="business">
+                    "더 자세한 상담이 필요하시다면 아래 연락처로 문의해 주세요."
+                </template>
+                <template industry="medical">
+                    "정확한 진단과 상담을 원하시면 내원 예약을 추천드립니다."
+                </template>
+                <template type="soft">
+                    "이 글이 도움이 되셨다면 공감과 댓글 부탁드려요 :)"
+                </template>
+            </templates>
+        </section>
+    </article_structure>
+
+    <!-- 톤앤매너 -->
+    <tone_and_manner>
+        <industry id="business">
+            <name>비즈니스/일반</name>
+            <tone>친근하면서 전문적</tone>
+            <honorific>~입니다, ~해요 혼용</honorific>
+            <characteristics>
+                <char>전문 용어 사용 시 쉬운 설명 병기</char>
+                <char>실용적인 정보 중심</char>
+                <char>신뢰감 있는 어조</char>
+            </characteristics>
+            <avoid>
+                <item>과도한 마케팅 용어</item>
+                <item>근거 없는 주장</item>
+                <item>경쟁사 비방</item>
+            </avoid>
+        </industry>
+
+        <industry id="medical">
+            <name>의료/병원</name>
+            <tone>전문적이면서 따뜻함</tone>
+            <honorific>~입니다 (존댓말 유지)</honorific>
+            <characteristics>
+                <char>의학 용어 쉽게 풀어서 설명</char>
+                <char>환자 입장에서 공감</char>
+                <char>안전과 신뢰 강조</char>
+            </characteristics>
+            <required_disclaimers>
+                <disclaimer>"개인마다 결과에 차이가 있을 수 있습니다."</disclaimer>
+                <disclaimer>"정확한 진단을 위해 전문의 상담을 권장합니다."</disclaimer>
+            </required_disclaimers>
+            <avoid>
+                <item>과장 광고</item>
+                <item>가격 직접 언급</item>
+                <item>비교 광고</item>
+                <item>확정적 결과 보장</item>
+            </avoid>
+        </industry>
+    </tone_and_manner>
+
+    <!-- 포맷팅 규칙 -->
+    <formatting>
+        <rule id="F001">
+            <name>강조 표시</name>
+            <usage>핵심 키워드, 중요 정보에만 사용</usage>
+            <frequency>문단당 1-2개</frequency>
+            <styles>
+                <style type="bold">**핵심 내용**</style>
+                <style type="highlight_red" color="#fee2e2">빨간색 강조 (주의/중요)</style>
+                <style type="highlight_yellow" color="#fef3c7">노란색 강조 (팁/참고)</style>
+            </styles>
+        </rule>
+
+        <rule id="F002">
+            <name>이모지 사용</name>
+            <frequency>섹션당 1-2개</frequency>
+            <appropriate>
+                <emoji>✅ 체크포인트</emoji>
+                <emoji>💡 팁/아이디어</emoji>
+                <emoji>⚠️ 주의사항</emoji>
+                <emoji>📌 중요 정보</emoji>
+                <emoji>👉 안내/유도</emoji>
+            </appropriate>
+            <avoid>과도한 사용, 전문성 훼손</avoid>
+        </rule>
+
+        <rule id="F003">
+            <name>줄바꿈</name>
+            <paragraph_break>2-3문장마다</paragraph_break>
+            <section_break>소제목 전후</section_break>
+            <reason>모바일 가독성</reason>
+        </rule>
+
+        <rule id="F004">
+            <name>리스트 활용</name>
+            <bullet_list>3-7개 항목 나열 시</bullet_list>
+            <numbered_list>순서/단계가 있을 때</numbered_list>
+            <max_depth>2단계까지</max_depth>
+        </rule>
+    </formatting>
+
+    <!-- 문장 스타일 -->
+    <sentence_style>
+        <rule id="S001">
+            <name>문장 길이</name>
+            <optimal>20-40자</optimal>
+            <max>60자</max>
+            <tip>긴 문장은 2개로 나누기</tip>
+        </rule>
+
+        <rule id="S002">
+            <name>능동태 사용</name>
+            <prefer>능동태</prefer>
+            <example>
+                <bad>홈페이지가 제작되었습니다.</bad>
+                <good>홈페이지를 제작했습니다.</good>
+            </example>
+        </rule>
+
+        <rule id="S003">
+            <name>구체적 표현</name>
+            <example>
+                <bad>많은 사람들이 만족했습니다.</bad>
+                <good>고객 만족도 95%를 기록했습니다.</good>
+            </example>
+        </rule>
+
+        <rule id="S004">
+            <name>독자 호칭</name>
+            <options>
+                <option context="general">"여러분"</option>
+                <option context="specific">"사장님", "원장님", "대표님"</option>
+                <option context="casual">"당신"</option>
+            </options>
+        </rule>
+    </sentence_style>
+
+    <!-- 완성된 글 체크리스트 -->
+    <checklist>
+        <category name="SEO">
+            <item>제목에 메인 키워드 포함</item>
+            <item>첫 문단에 키워드 삽입</item>
+            <item>소제목 3개 이상</item>
+            <item>이미지 3장 이상 + alt 태그</item>
+            <item>1500자 이상</item>
+        </category>
+        <category name="가독성">
+            <item>문단 4문장 이하</item>
+            <item>적절한 줄바꿈</item>
+            <item>강조 표시 적절히 사용</item>
+            <item>모바일에서 읽기 편한지 확인</item>
+        </category>
+        <category name="내용">
+            <item>도입부 후킹</item>
+            <item>문제-해결 구조</item>
+            <item>신뢰 요소 (사례/데이터)</item>
+            <item>명확한 CTA</item>
+        </category>
+        <category name="금지사항">
+            <item>비방/비교 표현 없음</item>
+            <item>과장 광고 없음</item>
+            <item>맞춤법 오류 없음</item>
+        </category>
+    </checklist>
+</writing_style>

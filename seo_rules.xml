@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<seo_rules>
+    <metadata>
+        <name>네이버 블로그 SEO 최적화 규칙</name>
+        <version>2.0</version>
+        <updated>2024-02-03</updated>
+    </metadata>
+
+    <!-- 키워드 배치 규칙 -->
+    <keyword_placement>
+        <rule id="KP001" priority="critical">
+            <name>제목 키워드 배치</name>
+            <description>메인 키워드를 제목 앞쪽에 배치</description>
+            <example>
+                <bad>전문가가 알려주는 홈페이지 제작 방법</bad>
+                <good>홈페이지 제작, 전문가가 알려주는 핵심 방법</good>
+            </example>
+        </rule>
+
+        <rule id="KP002" priority="critical">
+            <name>첫 문단 키워드</name>
+            <description>첫 100자 이내에 메인 키워드 1회 자연스럽게 삽입</description>
+            <position>첫 번째 문단, 첫 2-3문장 내</position>
+        </rule>
+
+        <rule id="KP003" priority="high">
+            <name>소제목 키워드</name>
+            <description>H2/H3 소제목에 키워드 변형 포함</description>
+            <frequency>소제목 5개 중 최소 3개</frequency>
+            <variations>
+                <type>동의어 활용</type>
+                <type>롱테일 키워드</type>
+                <type>질문형 변형</type>
+            </variations>
+        </rule>
+
+        <rule id="KP004" priority="medium">
+            <name>본문 키워드 밀도</name>
+            <description>전체 글 대비 키워드 밀도 1.5-2.5% 유지</description>
+            <min_density>1.5%</min_density>
+            <max_density>2.5%</max_density>
+            <warning>3% 초과 시 스팸으로 인식될 수 있음</warning>
+        </rule>
+
+        <rule id="KP005" priority="high">
+            <name>마무리 키워드</name>
+            <description>결론 또는 CTA 부분에 키워드 재언급</description>
+            <position>마지막 2-3문장 내</position>
+        </rule>
+    </keyword_placement>
+
+    <!-- 글 구조 규칙 -->
+    <content_structure>
+        <rule id="CS001" priority="critical">
+            <name>최소 글자 수</name>
+            <min_length>1500</min_length>
+            <optimal_length>2000-3000</optimal_length>
+            <max_length>5000</max_length>
+            <unit>자</unit>
+        </rule>
+
+        <rule id="CS002" priority="high">
+            <name>소제목 구성</name>
+            <min_headings>3</min_headings>
+            <optimal_headings>5-7</optimal_headings>
+            <heading_interval>300-500자마다 1개</heading_interval>
+        </rule>
+
+        <rule id="CS003" priority="medium">
+            <name>문단 길이</name>
+            <max_sentences>4</max_sentences>
+            <max_chars>200</max_chars>
+            <reason>모바일 가독성 최적화</reason>
+        </rule>
+
+        <rule id="CS004" priority="high">
+            <name>이미지 배치</name>
+            <min_images>3</min_images>
+            <optimal_images>5-7</optimal_images>
+            <image_interval>500자마다 1개 권장</image_interval>
+            <alt_text>키워드 포함 필수</alt_text>
+        </rule>
+    </content_structure>
+
+    <!-- 제목 패턴 -->
+    <title_patterns>
+        <pattern id="TP001" effectiveness="high">
+            <name>숫자형 제목</name>
+            <template>{키워드} {숫자}가지 {혜택/방법}</template>
+            <examples>
+                <example>홈페이지 제작 비용 절감하는 5가지 방법</example>
+                <example>SEO 최적화 3가지 핵심 전략</example>
+            </examples>
+        </pattern>
+
+        <pattern id="TP002" effectiveness="high">
+            <name>질문형 제목</name>
+            <template>{키워드}, {질문}?</template>
+            <examples>
+                <example>홈페이지 제작, 어디서 해야 할까?</example>
+                <example>웹사이트 리뉴얼, 꼭 필요한 이유는?</example>
+            </examples>
+        </pattern>
+
+        <pattern id="TP003" effectiveness="medium">
+            <name>방법/가이드형</name>
+            <template>{키워드} 완벽 가이드 (+ {부가정보})</template>
+            <examples>
+                <example>반응형 웹사이트 제작 완벽 가이드 (+ 비용 안내)</example>
+            </examples>
+        </pattern>
+
+        <pattern id="TP004" effectiveness="high">
+            <name>비교형 제목</name>
+            <template>{A} vs {B}, {키워드} 선택 기준</template>
+            <examples>
+                <example>템플릿 vs 맞춤형, 홈페이지 제작 선택 기준</example>
+            </examples>
+        </pattern>
+
+        <pattern id="TP005" effectiveness="medium">
+            <name>경험/사례형</name>
+            <template>{키워드} 실제 사례로 보는 {결과}</template>
+            <examples>
+                <example>홈페이지 리뉴얼 실제 사례로 보는 매출 상승 효과</example>
+            </examples>
+        </pattern>
+    </title_patterns>
+
+    <!-- 네이버 블로그 특화 규칙 -->
+    <naver_specific>
+        <rule id="NV001" priority="critical">
+            <name>블로그 지수 관리</name>
+            <factors>
+                <factor>꾸준한 포스팅 (주 3회 이상)</factor>
+                <factor>체류 시간 증가 콘텐츠</factor>
+                <factor>댓글/공감 유도</factor>
+                <factor>이웃 활동</factor>
+            </factors>
+        </rule>
+
+        <rule id="NV002" priority="high">
+            <name>스마트블록 최적화</name>
+            <description>네이버 스마트블록에 노출되기 위한 구조화</description>
+            <requirements>
+                <req>명확한 질문에 대한 답변 형식</req>
+                <req>핵심 정보 앞부분 배치</req>
+                <req>구조화된 리스트 활용</req>
+            </requirements>
+        </rule>
+
+        <rule id="NV003" priority="medium">
+            <name>해시태그 전략</name>
+            <count>10-15개</count>
+            <composition>
+                <type ratio="50%">메인 키워드 관련</type>
+                <type ratio="30%">연관 키워드</type>
+                <type ratio="20%">트렌드 태그</type>
+            </composition>
+        </rule>
+    </naver_specific>
+
+    <!-- 금지 사항 -->
+    <prohibited>
+        <item id="PR001">
+            <name>키워드 스터핑</name>
+            <description>부자연스러운 키워드 반복</description>
+            <penalty>검색 순위 하락, 저품질 판정</penalty>
+        </item>
+
+        <item id="PR002">
+            <name>중복 콘텐츠</name>
+            <description>다른 글 복사 또는 유사 콘텐츠</description>
+            <penalty>색인 제외</penalty>
+        </item>
+
+        <item id="PR003">
+            <name>클릭베이트</name>
+            <description>내용과 맞지 않는 자극적 제목</description>
+            <penalty>체류시간 하락, 신뢰도 감소</penalty>
+        </item>
+
+        <item id="PR004">
+            <name>과도한 외부 링크</name>
+            <description>3개 이상의 외부 링크</description>
+            <penalty>스팸 의심</penalty>
+        </item>
+    </prohibited>
+</seo_rules>
